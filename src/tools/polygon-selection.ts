@@ -121,7 +121,7 @@ class PolygonSelection {
 
         const keydown = (e: KeyboardEvent) => {
             // ignore when focus is elsewhere (input fields, modals, etc.)
-            if (e.target !== document.body) return;
+            if (e.target !== events.invoke('container')) return;
 
             if (e.key === 'Enter' && points.length > 2) {
                 e.preventDefault();

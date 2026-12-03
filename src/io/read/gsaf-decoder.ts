@@ -1,3 +1,5 @@
+import { assetUrl } from '../../asset-url';
+
 /**
  * GSAF (animated Gaussian-splat container) decoder.
  *
@@ -68,7 +70,7 @@ const loadGsafModule = (): Promise<GsafModule> => {
                     return;
                 }
                 w.createGsafModule({
-                    locateFile: (p: string) => new URL(`static/lib/gsaf/${p}`, document.baseURI).toString()
+                    locateFile: (p: string) => assetUrl(`static/lib/gsaf/${p}`)
                 }).then(resolve, reject);
             };
 
@@ -78,7 +80,7 @@ const loadGsafModule = (): Promise<GsafModule> => {
             }
 
             const script = document.createElement('script');
-            script.src = new URL('static/lib/gsaf/gsaf-decoder.js', document.baseURI).toString();
+            script.src = assetUrl('static/lib/gsaf/gsaf-decoder.js');
             script.onload = instantiate;
             script.onerror = () => reject(new Error('failed to load gsaf-decoder.js'));
             document.head.appendChild(script);

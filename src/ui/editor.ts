@@ -52,7 +52,7 @@ class EditorUI {
     popup: Popup;
     tooltips: Tooltips;
 
-    constructor(events: Events) {
+    constructor(events: Events, container: HTMLElement) {
         // favicon
         const link = document.createElement('link');
         link.rel = 'icon';
@@ -130,7 +130,7 @@ class EditorUI {
         const bottomToolbar = new BottomToolbar(events, tooltips);
         const rightToolbar = new RightToolbar(events, tooltips);
         const modeToolbar = new ModeToolbar(events, tooltips);
-        const menu = new Menu(events);
+        const menu = new Menu(events, container);
         const cameraInfoOverlay = new CameraInfoOverlay(events, tooltips);
         const perfOverlay = new PerfOverlay(events);
         const overdrawLegend = new OverdrawLegend(events);
@@ -234,8 +234,8 @@ class EditorUI {
         this.popup = popup;
         this.tooltips = tooltips;
 
-        document.body.appendChild(appContainer.dom);
-        document.body.setAttribute('tabIndex', '-1');
+        container.appendChild(appContainer.dom);
+        container.setAttribute('tabIndex', '-1');
 
         // don't let pointer-clicked buttons keep focus (which would swallow
         // control keys like Space from the global shortcuts). keyboard
@@ -538,7 +538,7 @@ class EditorUI {
                 // set focus on the body if user is busy pressing on the canvas or a child of the tools
                 // element
                 if (event.target === canvas || toolsContainer.dom.contains(event.target as Node)) {
-                    document.body.focus();
+                    container.focus();
                 }
             },
             true

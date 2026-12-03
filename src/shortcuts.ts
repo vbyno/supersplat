@@ -83,9 +83,9 @@ const textInputTypes = new Set([
 // modal overlays (marked with .blocks-shortcuts) own all keys, any other
 // focused control owns only the keys such controls handle (controlKeys).
 // everything else falls through to the global shortcuts.
-const targetConsumesKey = (e: KeyboardEvent): boolean => {
+const targetConsumesKey = (e: KeyboardEvent, container: HTMLElement): boolean => {
     const target = e.target;
-    if (!(target instanceof Element) || target === document.body) {
+    if (!(target instanceof Element) || target === container) {
         return false;
     }
     if (target.closest('textarea, [contenteditable], .blocks-shortcuts')) {
@@ -101,12 +101,14 @@ const targetConsumesKey = (e: KeyboardEvent): boolean => {
 class Shortcuts {
     shortcuts: ShortcutOptions[] = [];
 
-    constructor(events: Events) {
+    constructor(events: Events, container: HTMLElement) {
         const shortcuts = this.shortcuts;
 
         const handleEvent = (e: KeyboardEvent, down: boolean, capture: boolean) => {
+            // keys pressed outside the editor belong to the host page
+            if (!(e.target instanceof Node) || !container.contains(e.target)) return;
             // skip keys owned by the focused element (text entry, modals, control keys)
-            if (targetConsumesKey(e)) return;
+            if (targetConsumesKey(e, container)) return;
 
             const isCtrlKey = e.code.startsWith('Control');
             const isShiftKey = e.code.startsWith('Shift');

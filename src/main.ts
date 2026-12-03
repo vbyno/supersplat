@@ -1,6 +1,7 @@
 import { WebPCodec, WorkerQueue } from '@playcanvas/splat-transform';
 import { Color, createGraphicsDevice } from 'playcanvas';
 
+import { assetUrl } from './asset-url';
 import { registerCameraPosesEvents } from './camera-poses';
 import { CommandQueue } from './command-queue';
 import { registerDocEvents } from './doc';
@@ -85,9 +86,11 @@ const getURLArgs = () => {
     return config;
 };
 
-const main = async () => {
+const main = async (container: HTMLElement) => {
     // root events object
     const events = new Events();
+
+    events.function('container', () => container);
 
     // url
     const url = new URL(window.location.href);
@@ -107,7 +110,7 @@ const main = async () => {
     await i18n.init();
 
     // Configure WebP WASM for SOG format (used for both reading and writing)
-    WebPCodec.wasmUrl = new URL('static/lib/webp/webp.wasm', document.baseURI).toString();
+    WebPCodec.wasmUrl = assetUrl('static/lib/webp/webp.wasm');
 
     // Run SOG writing inline rather than in worker threads. We don't ship
     // splat-transform's worker.mjs, so leaving the pool enabled makes it try to
@@ -126,11 +129,11 @@ const main = async () => {
     registerLensEvents(events);
 
     // initialize shortcuts
-    const shortcutManager = new ShortcutManager(events);
+    const shortcutManager = new ShortcutManager(events, container);
     events.function('shortcutManager', () => shortcutManager);
 
     // editor ui
-    const editorUI = new EditorUI(events);
+    const editorUI = new EditorUI(events, container);
 
     // create the graphics device
     const graphicsDevice = await createGraphicsDevice(editorUI.canvas, {
@@ -215,7 +218,7 @@ const main = async () => {
 
     events.on('bgClr', (clr: Color) => {
         const cnv = (v: number) => `${Math.max(0, Math.min(255, v * 255)).toFixed(0)}`;
-        document.body.style.backgroundColor = `rgba(${cnv(clr.r)},${cnv(clr.g)},${cnv(clr.b)},1)`;
+        container.style.backgroundColor = `rgba(${cnv(clr.r)},${cnv(clr.g)},${cnv(clr.b)},1)`;
     });
     events.on('selectedClr', () => {
         scene.forceRender = true;

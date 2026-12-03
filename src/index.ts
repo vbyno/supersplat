@@ -17,8 +17,11 @@ console.log(
 // the graphics device requests webgpu only, so the most likely startup failure
 // is a browser without it. Without this the rejection is an unhandled promise
 // and the user is left looking at a blank page.
-main().catch((err) => {
+const container = document.getElementById('supersplat-container') ?? document.body;
+
+main(container).catch((err) => {
     console.error(err);
+    window.dispatchEvent(new CustomEvent('supersplat:error', { detail: String(err) }));
 
     const [key, fallback] = window.navigator.gpu
         ? ['startup.failed', 'SuperSplat failed to start. See the browser console for details.']
@@ -43,5 +46,5 @@ main().catch((err) => {
     dom.id = 'startup-error';
     dom.textContent = message;
 
-    window.document.body.replaceChildren(dom);
+    container.replaceChildren(dom);
 });
