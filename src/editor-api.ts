@@ -593,6 +593,45 @@ const createEditorAPI = (events: Events, scene: Scene, editHistory: EditHistory,
                 }),
             delete: (layer?: LayerId, options?: CommandOptions) =>
                 applyState(layer, (s) => new RemoveInstancesOp(s), options, true),
+            deleteByVolume: (
+                shape: 'sphere' | 'box',
+                transform: Mat4,
+                options: SelectionOptions & { layers?: LayerId[] } = {}
+            ) => {
+                const shapeTransform = transform.clone();
+                const footprint = options.footprint ?? (events.invoke('selection.footprint') as number);
+                return commandQueue.enqueue(async (ctx) => {
+                    checkCancelled(options);
+                    const splats = options.layers
+                        ? options.layers.map(layerById)
+                        : allSplats().filter((s) => s.visible);
+                    const ops: RemoveInstancesOp[] = [];
+                    for (const splat of splats) {
+                        checkTarget(splat);
+                        const volume = { transform: shapeTransform, footprint };
+                        const mask = await scene.dataProcessor.intersect(
+                            shape === 'sphere' ? { sphere: volume } : { box: volume },
+                            splat
+                        );
+                        try {
+                            const flags = splat.instances.flags;
+                            const ranges = IndexRanges.fromPredicate(
+                                splat.instances.count,
+                                (i) => (mask[i] === 255) !== !!options.outside && (flags[i] & State.locked) === 0
+                            );
+                            if (ranges.count) ops.push(new RemoveInstancesOp(splat, ranges));
+                        } finally {
+                            scene.dataProcessor.releaseMask(mask);
+                        }
+                    }
+                    checkCancelled(options);
+                    if (ops.length) await ctx.apply(ops.length === 1 ? ops[0] : new MultiOp(ops));
+                    return result(
+                        splats,
+                        ops.reduce((n, op) => n + op.ranges.count, 0)
+                    );
+                });
+            },
             restoreDeleted: async (layer?: LayerId, options?: CommandOptions) => {
                 const splat = target(layer);
                 return await run(

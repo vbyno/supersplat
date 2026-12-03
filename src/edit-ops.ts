@@ -215,9 +215,9 @@ class RemoveInstancesOp {
     ranges: IndexRanges;
     private removed: RemovedInstances = null;
 
-    constructor(splat: Splat) {
+    constructor(splat: Splat, ranges: IndexRanges = selectedRanges(splat)) {
         this.splat = splat;
-        this.ranges = selectedRanges(splat);
+        this.ranges = ranges;
     }
 
     async do() {
