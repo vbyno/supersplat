@@ -70,7 +70,7 @@ class Localization {
                     caches: []
                 },
                 backend: {
-                    loadPath: assetUrl('static/locales/{{lng}}.json')
+                    loadPath: `${assetUrl('static/locales/')}{{lng}}.json`
                 },
                 supportedLngs: this.languages.map((l) => l.code),
                 fallbackLng: 'en',
