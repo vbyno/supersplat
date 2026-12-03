@@ -99,6 +99,14 @@ class Tooltips extends Container {
                 } else if (tooltipRect.right > window.innerWidth) {
                     style.left = `${parseFloat(style.left) - (tooltipRect.right - window.innerWidth)}px`;
                 }
+
+                if (direction === 'bottom' && tooltipRect.bottom > window.innerHeight) {
+                    style.top = `${rect.top}px`;
+                    style.transform = 'translate(-50%, calc(-100% - 10px))';
+                } else if (direction === 'top' && tooltipRect.top < 0) {
+                    style.top = `${rect.bottom}px`;
+                    style.transform = 'translate(-50%, 10px)';
+                }
             };
 
             const startTimer = (fn: () => void) => {
