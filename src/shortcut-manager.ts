@@ -78,6 +78,8 @@ const defaultShortcuts: Record<string, ShortcutBinding> = {
 class ShortcutManager {
     private bindings: Record<string, ShortcutBinding>;
 
+    override: Shortcuts['override'];
+
     constructor(events: Events, container: HTMLElement) {
         // Clone the defaults so they can be modified without affecting the originals
         this.bindings = {};
@@ -87,6 +89,7 @@ class ShortcutManager {
 
         // Create shortcuts and register all bindings
         const shortcuts = new Shortcuts(events, container);
+        this.override = (handlers) => shortcuts.override(handlers);
         for (const id in this.bindings) {
             const binding = this.bindings[id];
             shortcuts.register({

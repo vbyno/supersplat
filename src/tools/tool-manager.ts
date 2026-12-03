@@ -3,6 +3,8 @@ import type { Vec3 } from 'playcanvas';
 import type { Events } from '../events';
 
 interface Tool {
+    // optional: return false to refuse activation, leaving the current tool active
+    canActivate?: () => boolean;
     activate: () => void;
     deactivate: () => void;
     // optional: handle a transform-mode request (1/2/3 shortcuts) while this
@@ -91,6 +93,9 @@ class ToolManager {
     }
 
     activate(toolName: string | null) {
+        if (toolName && toolName !== this.active && this.tools.get(toolName)?.canActivate?.() === false) {
+            return;
+        }
         if (toolName === this.active) {
             // re-activating the currently active tool deactivates it
             if (toolName) {

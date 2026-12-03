@@ -51,6 +51,7 @@ class EditorUI {
     canvas: HTMLCanvasElement;
     popup: Popup;
     tooltips: Tooltips;
+    bottomToolbar: BottomToolbar;
 
     constructor(events: Events, container: HTMLElement) {
         // favicon
@@ -233,6 +234,7 @@ class EditorUI {
         this.canvas = canvas;
         this.popup = popup;
         this.tooltips = tooltips;
+        this.bottomToolbar = bottomToolbar;
 
         container.appendChild(appContainer.dom);
         container.setAttribute('tabIndex', '-1');

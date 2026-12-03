@@ -1,3 +1,4 @@
+import { MemoryFileSystem } from '@playcanvas/splat-transform';
 import { path, Quat, Vec3 } from 'playcanvas';
 
 import type { Pose } from './camera-poses';
@@ -967,6 +968,28 @@ const initFileHandler = (scene: Scene, events: Events, dropTarget: HTMLElement) 
     // One export at a time: the progress overlays don't take focus, so the
     // re-export shortcut could otherwise start a second write mid-export.
     let exporting = false;
+
+    // serialize the scene in memory for a host page to upload, with no dialog or file picker
+    events.function(
+        'scene.exportToBlob',
+        async (format: 'ply' | 'compressedPly' = 'ply', splatIdx: 'all' | number = 'all') => {
+            const splats = splatIdx === 'all' ? getSplats() : [getSplats()[splatIdx]];
+            const compressed = format === 'compressedPly';
+            const filename = compressed ? 'output.compressed.ply' : 'output.ply';
+            const fs = new MemoryFileSystem();
+            await writeSplatFile(
+                splats,
+                compressed ? { minOpacity: 1 / 255, removeInvalid: true } : {},
+                compressed ? 'compressed-ply' : 'ply',
+                filename,
+                {},
+                fs
+            );
+            return new Blob([fs.results.get(filename) as Uint8Array<ArrayBuffer>], {
+                type: 'application/octet-stream'
+            });
+        }
+    );
 
     events.function('scene.export', async (exportType: ExportType) => {
         if (exporting) return;

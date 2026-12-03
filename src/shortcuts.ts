@@ -101,6 +101,29 @@ const targetConsumesKey = (e: KeyboardEvent, container: HTMLElement): boolean =>
 class Shortcuts {
     shortcuts: ShortcutOptions[] = [];
 
+    // per-event handler stacks; the newest override runs instead of the event
+    overrides = new Map<string, (() => void)[]>();
+
+    override(handlers: Record<string, () => void>) {
+        for (const [name, handler] of Object.entries(handlers)) {
+            const stack = this.overrides.get(name) ?? [];
+            stack.push(handler);
+            this.overrides.set(name, stack);
+        }
+        let released = false;
+        return () => {
+            if (released) return;
+            released = true;
+            for (const [name, handler] of Object.entries(handlers)) {
+                const stack = this.overrides.get(name);
+                if (!stack) continue;
+                const index = stack.lastIndexOf(handler);
+                if (index !== -1) stack.splice(index, 1);
+                if (!stack.length) this.overrides.delete(name);
+            }
+        };
+    }
+
     constructor(events: Events, container: HTMLElement) {
         const shortcuts = this.shortcuts;
 
@@ -143,7 +166,10 @@ class Shortcuts {
                         if (!down || (e.repeat && !options.repeat)) return;
                     }
 
-                    if (options.event) {
+                    const override = options.event && !options.held ? this.overrides.get(options.event)?.at(-1) : null;
+                    if (override) {
+                        override();
+                    } else if (options.event) {
                         // Only pass 'down' state for held shortcuts
                         if (options.held) {
                             events.fire(options.event, down);

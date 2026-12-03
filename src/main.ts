@@ -14,6 +14,7 @@ import { initFileHandler } from './file-handler';
 import { FileReadBlockedError, readHandle, repickBlocked } from './file-read';
 import { registerIframeApi } from './iframe-api';
 import { registerLensEvents } from './lens';
+import { exposePluginApi } from './plugin-api';
 import { registerPreferences } from './preferences';
 import { registerPublishEvents } from './publish';
 import { registerRenderEvents } from './render';
@@ -322,6 +323,8 @@ const main = async (container: HTMLElement) => {
 
     // load async models
     scene.start();
+
+    exposePluginApi(events, scene, toolManager, editorUI, shortcutManager, container);
 
     // handle load params
     const loadList = url.searchParams.getAll('load');

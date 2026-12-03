@@ -9,8 +9,8 @@ type Direction = 'left' | 'right' | 'top' | 'bottom';
 type TooltipText = string | (() => string);
 
 class Tooltips extends Container {
-    register: (target: Element, text: TooltipText, direction?: Direction) => void;
-    unregister: (target: Element) => void;
+    register: (target: Element | HTMLElement, text: TooltipText, direction?: Direction) => void;
+    unregister: (target: Element | HTMLElement) => void;
     // hide the tooltip now, for a control that opens something where it shows
     hide: () => void;
     destroy: () => void;
@@ -37,7 +37,7 @@ class Tooltips extends Container {
         this.append(title);
         this.append(text);
 
-        const targets = new Map<Element, { dom: HTMLElement; enter: () => void; leave: () => void }>();
+        const targets = new Map<Element | HTMLElement, { dom: HTMLElement; enter: () => void; leave: () => void }>();
         const style = this.dom.style;
         let timer = 0;
 
@@ -49,13 +49,14 @@ class Tooltips extends Container {
             style.display = 'none';
         };
 
-        this.register = (target: Element, textString: TooltipText, direction: Direction = 'bottom') => {
+        this.register = (target: Element | HTMLElement, textString: TooltipText, direction: Direction = 'bottom') => {
+            const dom = target instanceof HTMLElement ? target : target.dom;
             const activate = () => {
                 // the target may have been destroyed while the show timer ran
-                if (!target.dom) {
+                if (!(target instanceof HTMLElement ? target.isConnected : target.dom)) {
                     return;
                 }
-                const rect = target.dom.getBoundingClientRect();
+                const rect = dom.getBoundingClientRect();
                 const midx = Math.floor((rect.left + rect.right) * 0.5);
                 const midy = Math.floor((rect.top + rect.bottom) * 0.5);
 
@@ -134,24 +135,27 @@ class Tooltips extends Container {
                 }
             };
 
-            target.dom.addEventListener('pointerenter', enter);
-            target.dom.addEventListener('pointerleave', leave);
+            dom.addEventListener('pointerenter', enter);
+            dom.addEventListener('pointerleave', leave);
 
-            target.on('destroy', () => {
-                this.unregister(target);
-            });
+            if (!(target instanceof HTMLElement)) {
+                target.on('destroy', () => {
+                    this.unregister(target);
+                });
+            }
 
             // keep our own dom reference: pcui nulls target.dom before firing
             // 'destroy', so unregister cannot read it from the target
-            targets.set(target, { dom: target.dom, enter, leave });
+            targets.set(target, { dom, enter, leave });
         };
 
-        this.unregister = (target: Element) => {
+        this.unregister = (target: Element | HTMLElement) => {
             const value = targets.get(target);
             if (value) {
                 value.dom.removeEventListener('pointerenter', value.enter);
                 value.dom.removeEventListener('pointerleave', value.leave);
                 targets.delete(target);
+                this.hide();
             }
         };
 
