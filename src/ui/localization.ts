@@ -41,6 +41,7 @@ class Localization {
         { code: 'ko', name: '한국어' },
         { code: 'pt-BR', name: 'Português (Brasil)' },
         { code: 'ru', name: 'Русский' },
+        { code: 'uk', name: 'Українська' },
         { code: 'zh-CN', name: '中文 (简体)' }
     ];
 
