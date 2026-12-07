@@ -109,6 +109,7 @@ const main = async (container: HTMLElement) => {
 
     // init localization
     await i18n.init();
+    events.on('language.set', (code: string) => i18n.setLanguage(code));
 
     // Configure WebP WASM for SOG format (used for both reading and writing)
     WebPCodec.wasmUrl = assetUrl('static/lib/webp/webp.wasm');

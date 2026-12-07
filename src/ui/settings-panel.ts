@@ -109,6 +109,7 @@ class SettingsPanel extends Container {
         // language
 
         const languageRow = new Container({
+            id: 'settings-language-row',
             class: 'settings-panel-row'
         });
 
